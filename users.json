@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "name": "Krishna",
+    "email": "test@test.com",
+    "password": "937377f056160fc4b15e0b770c67136a5f03c15205b4d3bf918268fefa2c6d0a"
+  },
+  {
+    "id": 2,
+    "name": "krishna",
+    "email": "krishnayaduvanshi163@gmail.com",
+    "password": "11731a0cc5c66d49752a30ef87a2d5ddede2d82b4cf32a42e22be08c4275c811"
+  },
+  {
+    "id": 3,
+    "name": "deeksha",
+    "email": "deeksha28yadav@gmail.com",
+    "password": "1b6133fccd6bd68fcf3250b015b4bd5b3d8cc54a573ccc02ac034d6d88d957d3"
+  },
+  {
+    "id": 4,
+    "name": "test 26",
+    "email": "test26@gamil.com",
+    "password": "ebe9f9116525a660751600a7f897df4b03d45b5dfc17ae36a9dd33b34f9849b4"
+  },
+  {
+    "id": 5,
+    "name": "test 03",
+    "email": "test03@gamil.com",
+    "password": "583a28281f4bfdd44741598f4936203ae0bdce11af0dba28045de6347205f8bf"
+  }
+]

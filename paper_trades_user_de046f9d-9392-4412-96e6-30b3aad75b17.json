@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "symbol": "ICICIBANK.NS",
+    "signal": "SELL",
+    "entry": 1284.6,
+    "stop_loss": 1297.45,
+    "target": 1258.91,
+    "status": "CLOSED",
+    "exit_price": 1580.0,
+    "pnl": -295.4,
+    "live_price": 1580.0,
+    "live_pnl": -295.4,
+    "live_pnl_percent": -23.0,
+    "close_reason": null
+  },
+  {
+    "id": 2,
+    "symbol": "ICICIBANK.NS",
+    "signal": "SELL",
+    "entry": 1284.6,
+    "stop_loss": 1297.45,
+    "target": 1258.91,
+    "status": "CLOSED",
+    "exit_price": 1250.0,
+    "pnl": 34.6,
+    "live_price": 1250.0,
+    "live_pnl": 34.6,
+    "live_pnl_percent": 2.69,
+    "close_reason": null
+  }
+]
