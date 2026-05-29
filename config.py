@@ -20,6 +20,16 @@ def _parse_csv_values(raw: str) -> tuple[str, ...]:
     return tuple(values)
 
 
+def _dedupe_preserve_order(values: tuple[str, ...]) -> tuple[str, ...]:
+    seen = set()
+    unique = []
+    for value in values:
+        if value not in seen:
+            seen.add(value)
+            unique.append(value)
+    return tuple(unique)
+
+
 @dataclass(frozen=True)
 class Settings:
     app_name: str
@@ -43,16 +53,22 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
+        environment = os.getenv("APP_ENV", "development").strip().lower()
+
         origins_raw = (
             os.getenv("FRONTEND_ORIGINS")
             or os.getenv("FRONTEND_ORIGIN")
             or ""
         ).strip()
 
-        frontend_origins = (
+        configured_origins = (
             _parse_csv_values(origins_raw)
             if origins_raw
-            else DEFAULT_LOCAL_ORIGINS
+            else tuple()
+        )
+
+        frontend_origins = _dedupe_preserve_order(
+            DEFAULT_LOCAL_ORIGINS + configured_origins
         )
 
         interval_raw = os.getenv("WEBSOCKET_PRICE_INTERVAL_SECONDS", "5")
@@ -68,7 +84,7 @@ class Settings:
 
         return cls(
             app_name=os.getenv("APP_NAME", "TradeCatchr API"),
-            environment=os.getenv("APP_ENV", "development"),
+            environment=environment,
             log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
             frontend_origins=frontend_origins,
             cors_allow_origin_regex=origin_regex,

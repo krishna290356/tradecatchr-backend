@@ -7,9 +7,14 @@ from fastapi import FastAPI, Header, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from config import Settings
+from config import DEFAULT_LOCAL_ORIGINS, Settings
 
 settings = Settings.from_env()
+cors_origins = list(
+    dict.fromkeys(
+        list(DEFAULT_LOCAL_ORIGINS) + list(settings.frontend_origins)
+    )
+)
 
 dictConfig(
     {
@@ -83,7 +88,7 @@ def on_startup():
     logger.info(
         "Startup complete | env=%s | cors_origins=%s",
         settings.environment,
-        ",".join(settings.frontend_origins),
+        ",".join(cors_origins),
     )
 
 
@@ -95,7 +100,7 @@ def on_shutdown():
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=list(settings.frontend_origins),
+    allow_origins=cors_origins,
     allow_origin_regex=settings.cors_allow_origin_regex,
     allow_credentials=True,
     allow_methods=["*"],
