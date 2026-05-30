@@ -484,20 +484,46 @@ def paper_trade_equity_curve(authorization: str = Header(None)):
 
 @app.websocket("/ws/price/{symbol}")
 async def websocket_price(websocket: WebSocket, symbol: str):
-    await websocket.accept()
     client = websocket.client.host if websocket.client else "unknown"
-    logger.info("WebSocket connected | client=%s | symbol=%s", client, symbol)
+    logger.info("WebSocket before accept | client=%s | symbol=%s", client, symbol)
+    await websocket.accept()
+    logger.info("WebSocket after accept | client=%s | symbol=%s", client, symbol)
 
     try:
         while not shutdown_event.is_set():
-            # yfinance is synchronous; run it in a worker thread to avoid
-            # blocking the event loop and dropping unrelated requests.
-            price = await asyncio.to_thread(get_latest_price, symbol)
+            logger.info("WebSocket before get_latest_price | client=%s | symbol=%s", client, symbol)
 
-            await websocket.send_json({
-                "symbol": symbol,
-                "price": price
-            })
+            try:
+                # yfinance is synchronous; run it in a worker thread to avoid
+                # blocking the event loop and dropping unrelated requests.
+                price = await asyncio.to_thread(get_latest_price, symbol)
+                logger.info(
+                    "WebSocket after get_latest_price | client=%s | symbol=%s | price=%s",
+                    client,
+                    symbol,
+                    price,
+                )
+            except Exception:
+                logger.exception("WebSocket price fetch failed | client=%s | symbol=%s", client, symbol)
+                await websocket.send_json({
+                    "symbol": symbol,
+                    "error": "price_fetch_failed",
+                    "message": "Unable to fetch latest price"
+                })
+                await asyncio.sleep(settings.websocket_price_interval_seconds)
+                continue
+
+            if price is None:
+                await websocket.send_json({
+                    "symbol": symbol,
+                    "error": "price_fetch_failed",
+                    "message": "Unable to fetch latest price"
+                })
+            else:
+                await websocket.send_json({
+                    "symbol": symbol,
+                    "price": price
+                })
 
             await asyncio.sleep(settings.websocket_price_interval_seconds)
     except WebSocketDisconnect:
